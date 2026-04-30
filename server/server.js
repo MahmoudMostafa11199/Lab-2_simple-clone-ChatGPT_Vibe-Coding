@@ -8,6 +8,10 @@ app.use(express.json());
 app.post('/chat', async (req, res) => {
   try {
     const authHeader = req.headers.authorization;
+    const { messages, model } = req.body;
+
+    // Use the model from frontend, fallback to default
+    const selectedModel = model || 'openai/gpt-oss-120b';
 
     const response = await fetch(
       'https://api.groq.com/openai/v1/chat/completions',
@@ -18,8 +22,8 @@ app.post('/chat', async (req, res) => {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          model: 'openai/gpt-oss-120b',
-          messages: req.body.messages,
+          model: selectedModel,
+          messages: messages,
           temperature: 0.7,
           max_tokens: 1024,
           top_p: 0.95,
